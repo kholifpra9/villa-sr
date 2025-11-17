@@ -1,0 +1,528 @@
+<x-app-layout>
+    @hasanyrole('supervisor|stafresepsionis')
+        {{-- ================= DASHBOARD INTERNAL (SUPERVISOR / STAF RESEPSIONIS) ================= --}}
+        <x-slot name="header">
+            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+                {{ __('Dashboard') }}
+            </h2>
+        </x-slot>
+
+        {{-- Taruh isi dashboard internal-mu di sini --}}
+        <div class="py-8">
+            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+                {{-- contoh placeholder --}}
+                <div class="bg-white dark:bg-slate-900 overflow-hidden shadow-sm sm:rounded-lg">
+                    <div class="p-6 text-gray-900 dark:text-gray-100">
+                        {{-- TODO: card-card reservasi, pembayaran, dsb --}}
+                        Dashboard internal untuk Supervisor / Staf Resepsionis
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    @else
+        {{-- ================= DASHBOARD TAMU (LANDING PAGE) ================= --}}
+        <div class="bg-white text-slate-800">
+            <!-- Hero -->
+            <section id="home" class="relative overflow-hidden min-h-[70vh] md:min-h-[80vh] flex items-center">
+                {{-- Background image --}}
+                <div class="absolute inset-0">
+                    <img
+                        src="https://mindtrip.ai/cdn-cgi/image/format=webp,w=1440/https://tcdn.mindtrip.ai/images/329931/14phyk2.png"
+                        alt="Sindang Restu hero"
+                        class="w-full h-full object-cover"
+                    />
+                    <div class="absolute inset-0 bg-slate-900/50"></div>
+                </div>
+
+                {{-- Konten di atas gambar --}}
+                <div class="container mx-auto px-4 py-20 md:py-28 text-white relative z-10">
+                    <div class="max-w-2xl">
+                        <span class="inline-block text-xs uppercase tracking-widest bg-white/10 rounded-full px-3 py-1 mb-4">
+                            Villa & Glamping • Sindang Restu
+                        </span>
+                        <h1 class="text-4xl md:text-6xl font-extrabold leading-tight">
+                            Rasakan Liburan Nyaman di Villa & Glamping
+                        </h1>
+                        <p class="mt-4 md:text-lg text-white/90">
+                            Pilihan private villa & tenda glamping untuk keluarga maupun rombongan—udara sejuk, suasana asri, dan akses mudah. Hubungi kami untuk tanggal terbaik.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            @role('tamu')
+                <section id="rooms" class="py-16 md:py-24 bg-slate-50" x-data="{ openId: null }">
+                    <div class="container mx-auto px-4">
+                        <div class="flex items-end justify-between gap-6 mb-8">
+                            <div>
+                                <h2 class="text-2xl md:text-4xl font-extrabold">Villa & Glamping</h2>
+                                <p class="text-slate-600 mt-2">
+                                    Pilih properti favorit dan cek ketersediaan untuk tanggal yang kamu inginkan.
+                                </p>
+                            </div>
+
+                            {{-- tombol ke katalog tamu --}}
+                            <a href="{{ route('katalog.index') }}"
+                            class="hidden md:inline-flex items-center gap-2 text-sky-600 font-semibold">
+                                Lihat ketersediaan →
+                            </a>
+                        </div>
+
+                        @if($featuredPropertis->isEmpty())
+                            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 text-center text-slate-500">
+                                Belum ada properti yang tersedia.
+                            </div>
+                        @else
+                            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
+                                @foreach($featuredPropertis as $p)
+                                    @php
+                                        $statusColor = match ($p->status ?? 'tersedia') {
+                                            'tersedia'       => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+                                            'tidak_tersedia' => 'bg-rose-50 text-rose-700 ring-rose-200',
+                                            default          => 'bg-slate-50 text-slate-700 ring-slate-200',
+                                        };
+
+                                        // Ambil semua reservasi aktif properti ini
+                                        $reservations = $p->reservasis()
+                                            ->whereIn('status', ['pending','confirmed','checkin','selesai'])
+                                            ->get();
+
+                                        // Hitung tanggal-tanggal yang terisi (YYYY-MM-DD => true)
+                                        $bookedDates = [];
+                                        foreach ($reservations as $r) {
+                                            if (! $r->tgl_checkin || ! $r->tgl_checkout) continue;
+
+                                            $cursor = $r->tgl_checkin->copy();
+                                            while ($cursor->lt($r->tgl_checkout)) {
+                                                $bookedDates[$cursor->toDateString()] = true;
+                                                $cursor->addDay();
+                                            }
+                                        }
+                                    @endphp
+
+                                    <article class="bg-white rounded-2xl overflow-hidden shadow border border-slate-100 h-full flex flex-col">
+                                        @if(!empty($p->gambar_properti))
+                                            <img src="{{ asset('storage/'.$p->gambar_properti) }}"
+                                                alt="{{ $p->nama_properti }}"
+                                                class="w-full aspect-[4/3] object-cover" />
+                                        @else
+                                            <div class="w-full aspect-[4/3] bg-slate-100 flex items-center justify-center text-slate-400 text-sm">
+                                                Tidak ada gambar
+                                            </div>
+                                        @endif
+
+                                        <div class="p-5 flex-1 flex flex-col gap-3">
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div>
+                                                    <div class="text-xs text-slate-400">#{{ $p->kode_properti }}</div>
+                                                    <h3 class="font-bold text-lg text-slate-900">
+                                                        {{ $p->nama_properti }}
+                                                    </h3>
+                                                    <p class="text-xs text-slate-500">
+                                                        Tipe: {{ $p->tipe_properti }}
+                                                    </p>
+                                                </div>
+
+                                                <span class="inline-flex items-center rounded-full px-2 py-1 text-[11px] font-semibold ring-1 {{ $statusColor }}">
+                                                    {{ ucfirst(str_replace('_',' ',$p->status ?? 'tersedia')) }}
+                                                </span>
+                                            </div>
+
+                                            @if(!empty($p->deskripsi_properti))
+                                                <p class="text-sm text-slate-600 line-clamp-3">
+                                                    {{ $p->deskripsi_properti }}
+                                                </p>
+                                            @endif
+
+                                            <div class="text-xs text-slate-500 space-y-1 mt-1">
+                                                <div>
+                                                    <span class="font-semibold text-slate-700">Tarif:</span>
+                                                    <span class="ml-1">
+                                                        Weekday Rp{{ number_format($p->tarif_weekday,0,',','.') }}
+                                                    </span>
+                                                    <span class="mx-1 text-slate-400">•</span>
+                                                    <span>
+                                                        Weekend Rp{{ number_format($p->tarif_weekend,0,',','.') }}
+                                                    </span>
+                                                </div>
+                                                <div>
+                                                    <span class="font-semibold text-slate-700">Unit:</span>
+                                                    <span class="ml-1">{{ $p->jumlah_unit }} /</span>
+                                                    <span class="font-semibold text-slate-700">Kapasitas:</span>
+                                                    <span class="ml-1">{{ $p->kapasitas }} tamu</span>
+                                                </div>
+                                            </div>
+
+                                            <div class="mt-4 flex items-center justify-between gap-2 mt-auto">
+                                                {{-- Lihat jadwal (modal kalender) --}}
+                                                <button type="button"
+                                                        @click="openId = {{ $p->id }}"
+                                                        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                                                        <path d="M16 2v4M8 2v4M3 10h18" />
+                                                    </svg>
+                                                    Lihat Jadwal
+                                                </button>
+
+                                                <a href="{{ route('tamu.reservasi.create', ['properti_id' => $p->id]) }}"
+                                                    class="inline-flex items-center gap-1.5 rounded-lg bg-[#118EEE] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0D64B8]">
+                                                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <path d="M12 5v14M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
+                                                    Buat Reservasi
+                                                </a>
+                                            </div>
+                                        </div>
+
+                                        {{-- MODAL KALENDER UNTUK PROPERTI INI --}}
+                                        <div
+                                            x-show="openId === {{ $p->id }}"
+                                            x-transition.opacity
+                                            class="fixed inset-0 z-40 flex items-center justify-center bg-black/40"
+                                        >
+                                            <div
+                                                x-data="propCalendar(@js($bookedDates))"
+                                                @click.away="openId = null"
+                                                class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl max-w-2xl w-full mx-4 overflow-hidden border border-slate-100 dark:border-slate-800"
+                                            >
+                                                <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+                                                    <div class="flex items-center gap-3">
+                                                        <button
+                                                            type="button"
+                                                            @click.stop="prevMonth()"
+                                                            class="inline-flex items-center justify-center h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
+                                                        >
+                                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                                <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            </svg>
+                                                        </button>
+                                                        <div>
+                                                            <div class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                                                Jadwal {{ $p->nama_properti }} ({{ $p->kode_properti }})
+                                                            </div>
+                                                            <div class="text-xs text-slate-500" x-text="monthLabel"></div>
+                                                        </div>
+                                                        <button
+                                                            type="button"
+                                                            @click.stop="nextMonth()"
+                                                            class="inline-flex items-center justify-center h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
+                                                        >
+                                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                                <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            </svg>
+                                                        </button>
+                                                    </div>
+                                                    <button
+                                                        @click="openId = null"
+                                                        class="h-8 w-8 inline-flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
+                                                        aria-label="Close"
+                                                    >
+                                                        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 0 1 1.414 0L10 8.586l4.293-4.293a1 1 0 1 1 1.414 1.414L11.414 10l4.293 4.293a1 1 0 0 1-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 0 1-1.414-1.414L8.586 10 4.293 5.707a1 1 0 0 1 0-1.414Z" clip-rule="evenodd"/>
+                                                        </svg>
+                                                    </button>
+                                                </div>
+
+                                                <div class="px-4 pt-3 pb-4">
+                                                    <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
+                                                        <div class="flex items-center gap-3">
+                                                            <span class="inline-flex items-center gap-1">
+                                                                <span class="inline-block h-3 w-3 rounded bg-rose-500"></span>
+                                                                <span>Terisi</span>
+                                                            </span>
+                                                            <span class="inline-flex items-center gap-1">
+                                                                <span class="inline-block h-3 w-3 rounded bg-emerald-50 border border-emerald-300"></span>
+                                                                <span>Hari ini</span>
+                                                            </span>
+                                                            <span class="inline-flex items-center gap-1">
+                                                                <span class="inline-block h-3 w-3 rounded bg-slate-300"></span>
+                                                                <span>Tanggal berlalu</span>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+
+                                                    {{-- Header hari --}}
+                                                    <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-500 border-b border-slate-200 pb-2 mb-2">
+                                                        @foreach(['Sen','Sel','Rab','Kam','Jum','Sab','Min'] as $dow)
+                                                            <div>{{ $dow }}</div>
+                                                        @endforeach
+                                                    </div>
+
+                                                    {{-- Kalender (7 kolom per minggu) --}}
+                                                    <div class="grid grid-cols-7 gap-y-2 text-sm">
+                                                        <template x-for="(week, wi) in weeks" :key="wi">
+                                                            <div class="contents">
+                                                                <template x-for="(day, di) in week" :key="day.dateStr + '-' + di">
+                                                                    <div class="flex items-center justify-center">
+                                                                        <div
+                                                                            class="mx-auto flex h-9 w-9 items-center justify-center rounded-full border text-xs"
+                                                                            :class="[
+                                                                                !day.isCurrentMonth ? 'opacity-40 text-slate-400' : '',
+                                                                                day.isBooked ? 'bg-rose-500 text-white border-rose-500 font-semibold' : '',
+                                                                                !day.isBooked && day.isToday ? 'bg-emerald-50 border-emerald-300 text-emerald-700 font-semibold' : '',
+                                                                                !day.isBooked && !day.isToday && day.isPast ? 'text-slate-400 border-transparent' : '',
+                                                                                !day.isBooked && !day.isToday && !day.isPast ? 'text-slate-600 border-transparent hover:bg-slate-100 dark:hover:bg-slate-800' : '',
+                                                                            ]"
+                                                                            x-text="day.day"
+                                                                        ></div>
+                                                                    </div>
+                                                                </template>
+                                                            </div>
+                                                        </template>
+                                                    </div>
+
+                                                    <div class="mt-4 text-right">
+                                                        <a href="{{ route('tamu.reservasi.create', ['properti_id' => $p->id]) }}"
+                                                        class="inline-flex items-center gap-1.5 rounded-lg bg-[#118EEE] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0D64B8]">
+                                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                                <path d="M12 5v14M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            </svg>
+                                                            Buat Reservasi di Properti Ini
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {{-- END MODAL --}}
+                                    </article>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        {{-- tombol "Lihat ketersediaan" versi mobile --}}
+                        <div class="mt-8 md:hidden">
+                            <a href="{{ route('katalog.index') }}"
+                            class="inline-flex items-center justify-center w-full rounded-xl border border-sky-500 text-sky-600 font-semibold py-2">
+                                Lihat semua properti
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            @endrole
+
+
+            <!-- Amenities -->
+            <section id="amenities" class="py-16 md:py-24">
+                <div class="container mx-auto px-4">
+                    <h2 class="text-2xl md:text-4xl font-extrabold text-center">Fasilitas Unggulan</h2>
+                    <p class="text-slate-600 text-center mt-2">
+                        Nikmati area BBQ, api unggun, dan fasilitas glamping/villa yang lengkap.
+                    </p>
+
+                    <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition">
+                            <div class="w-12 h-12 rounded-xl bg-sky-100 grid place-items-center">
+                                <span class="text-sky-700 font-extrabold">BBQ</span>
+                            </div>
+                            <h3 class="mt-4 font-bold">BBQ Area & Outdoor Kitchen</h3>
+                            <p class="text-sm text-slate-600 mt-1">Grill & peralatan (request), cocok untuk gathering.</p>
+                        </div>
+                        <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition">
+                            <div class="w-12 h-12 rounded-xl bg-sky-100 grid place-items-center">
+                                <span class="text-sky-700 font-extrabold">🔥</span>
+                            </div>
+                            <h3 class="mt-4 font-bold">Api Unggun</h3>
+                            <p class="text-sm text-slate-600 mt-1">Area campfire untuk malam hangat bersama.</p>
+                        </div>
+                        <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition">
+                            <div class="w-12 h-12 rounded-xl bg-sky-100 grid place-items-center">
+                                <span class="text-sky-700 font-extrabold">P</span>
+                            </div>
+                            <h3 class="mt-4 font-bold">Parkir Privat</h3>
+                            <p class="text-sm text-slate-600 mt-1">Aman & luas untuk beberapa kendaraan.</p>
+                        </div>
+                        <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition">
+                            <div class="w-12 h-12 rounded-xl bg-sky-100 grid place-items-center">
+                                <span class="text-sky-700 font-extrabold">🎪</span>
+                            </div>
+                            <h3 class="mt-4 font-bold">Glamping Facilities</h3>
+                            <p class="text-sm text-slate-600 mt-1">Tenda nyaman, listrik, kasur tebal, & lounge area.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Gallery -->
+            <section id="gallery" class="py-16 md:py-24 bg-slate-50">
+                <div class="container mx-auto px-4">
+                    <div class="flex items-end justify-between gap-6 mb-8">
+                        <div>
+                            <h2 class="text-2xl md:text-4xl font-extrabold">Galeri</h2>
+                            <p class="text-slate-600 mt-2">Sekilas suasana Sindang Restu.</p>
+                        </div>
+                    </div>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <img class="rounded-xl object-cover w-full aspect-[4/3]" src="https://images.getaroom-cdn.com/image/upload/s--gbFKoVld--/c_limit,e_improve,fl_lossy.immutable_cache,h_460,q_auto:good,w_460/v1725341891/78bd2709e8fb1875f4736d4fea2f17bf90b44826?_a=BACAEuDL&atc=e7cd1cfa" alt="Halaman & taman" />
+                        <img class="rounded-xl object-cover w-full aspect-[4/3]" src="https://content.skyscnr.com/available/2116947739/2116947739_WxH.jpg" alt="Pemandangan alam" />
+                        <img class="rounded-xl object-cover w-full aspect-[4/3]" src="https://cf.bstatic.com/xdata/images/hotel/max1024x768/492670711.jpg?k=def95670a7efc8c20234252c77b6ec22b64a491b43c31f30ae5555e6645ef4c6&o=" alt="Area glamping" />
+                        <img class="rounded-xl object-cover w-full aspect-[4/3]" src="https://cf.bstatic.com/xdata/images/hotel/max1024x768/492693997.jpg?k=9554780a1cc53d7fe51993097764933729763e873a6caec713b4e4d191b61b1e&o=" alt="Interior villa" />
+                        <img class="rounded-xl object-cover w-full aspect-[4/3]" src="https://lbcdn.airpaz.com/hotelimages/293236/alfa-resort-hotel-and-conference-e806d31775b3948c6020f634b8f02511.jpg" alt="Api unggun" />
+                        <img class="rounded-xl object-cover w-full aspect-[4/3]" src="https://s-light.tiket.photos/t/01E25EBZS3W0FY9GTG6C42E1SE/t_htl-dskt/tix-hotel/images-web/2024/09/07/0b8d9490-d93e-464e-a238-a21cf3834008-1725676512528-c43df402a825b8c7cbc45febb0a0f9af.jpg" alt="Gazebo & outdoor" />
+                    </div>
+                </div>
+            </section>
+
+            <!-- Location -->
+            <section id="location" class="py-16 md:py-24 bg-slate-50">
+                <div class="container mx-auto px-4">
+                    <div class="grid lg:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h2 class="text-2xl md:text-4xl font-extrabold">Lokasi</h2>
+                            <p class="mt-2 text-slate-600">
+                                Management Office Sindang Restu Villa — klik peta untuk rute terbaik.
+                            </p>
+                            <ul class="mt-4 text-slate-700 space-y-2">
+                                <li>• Parkir Aman</li>
+                                <li>• Antar-jemput Ke Penginapan</li>
+                                <li>• Transport lokal on-demand</li>
+                            </ul>
+                        </div>
+                        <div class="rounded-2xl overflow-hidden border border-slate-200">
+                            <iframe title="Map" src="https://maps.google.com/maps?q=-6.7042436,107.0493604&hl=id&z=19&output=embed" class="w-full h-[400px]"></iframe>
+                            <div class="p-4 bg-white flex flex-wrap gap-3 items-center justify-between">
+                                <span class="text-sm text-slate-600">Management Office Sindang Restu Villa</span>
+                                <a target="_blank" rel="noopener"
+                                   href="https://www.google.com/maps/place/Management+Office+Sindang+Restu+Villa/@-6.7042436,107.0493604,88m/data=!3m1!1e3!4m9!3m8!1s0x2e69b363aaace619:0xed2306099a83d77e!5m2!4m1!1i2!8m2!3d-6.704231!4d107.0493503!16s%2Fg%2F11hkcnp2s_?entry=ttu"
+                                   class="inline-flex items-center px-4 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800">
+                                    Buka di Google Maps
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CTA -->
+            <section class="py-16">
+                <div class="container mx-auto px-4">
+                    <div class="bg-gradient-to-r from-sky-600 to-sky-700 text-white rounded-2xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div>
+                            <h3 class="text-2xl md:text-3xl font-extrabold">Siap untuk menginap?</h3>
+                            <p class="text-white/90 mt-1">
+                                Pesan langsung untuk mendapatkan harga terbaik dan benefit eksklusif.
+                            </p>
+                        </div>
+                        <a href="#booking" class="inline-flex items-center bg-white text-sky-700 font-semibold px-6 py-3 rounded-xl">
+                            Pesan Sekarang
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="border-t border-slate-200 py-10">
+                <div class="container mx-auto px-4 grid md:grid-cols-3 gap-8 text-sm">
+                    <div>
+                        <div class="flex items-center gap-2 font-extrabold text-lg">
+                            <span class="inline-block w-7 h-7 rounded-xl bg-sky-600"></span> Sindang Restu
+                        </div>
+                        <p class="mt-3 text-slate-600">
+                            Villa & glamping bernuansa alam untuk liburan tenang bersama keluarga dan teman.
+                        </p>
+                    </div>
+                    <div>
+                        <p class="font-semibold">Navigasi</p>
+                        <ul class="mt-3 space-y-2 text-slate-600">
+                            <li><a href="#rooms" class="hover:text-sky-700">Dashboard</a></li>
+                            <li><a href="#amenities" class="hover:text-sky-700">Katalog</a></li>
+                            <li><a href="#gallery" class="hover:text-sky-700">Riwayat Reservasi</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <p class="font-semibold">Kontak</p>
+                        <ul class="mt-3 space-y-2 text-slate-600">
+                            <li>+62 812-3456-7890</li>
+                            <li>halo@sindangrestu.id</li>
+                            <li>IG: @sindangrestu</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-8 text-center text-xs text-slate-500">
+                    © <span x-data="{ year: new Date().getFullYear() }" x-text="year"></span> Sindang Restu. All rights reserved.
+                </div>
+            </footer>
+        </div>
+    @endhasanyrole
+</x-app-layout>
+<script>
+    function propCalendar(bookedDates) {
+        const toYMD = (date) => {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        };
+
+        return {
+            month: new Date(),
+            booked: bookedDates || {},
+
+            get monthLabel() {
+                return this.month.toLocaleString('id-ID', {
+                    month: 'long',
+                    year: 'numeric',
+                });
+            },
+
+            get weeks() {
+                const startOfMonth = new Date(this.month.getFullYear(), this.month.getMonth(), 1);
+                const endOfMonth   = new Date(this.month.getFullYear(), this.month.getMonth() + 1, 0);
+
+                const start = new Date(startOfMonth);
+                const day = start.getDay(); // 0=Min,1=Sen,...6=Sab
+                const diffToMonday = (day === 0 ? -6 : 1 - day);
+                start.setDate(start.getDate() + diffToMonday);
+
+                const end = new Date(endOfMonth);
+                const endDay = end.getDay();
+                const diffToSunday = (endDay === 0 ? 0 : 7 - endDay);
+                end.setDate(end.getDate() + diffToSunday);
+
+                const today     = new Date();
+                const todayStr  = toYMD(today);
+
+                const weeks = [];
+                let cur = new Date(start);
+                let w   = [];
+
+                while (cur <= end) {
+                    const dateStr        = toYMD(cur);
+                    const isCurrentMonth = cur.getMonth() === this.month.getMonth();
+                    const isBooked       = !!this.booked[dateStr];
+                    const isToday        = !isBooked && (dateStr === todayStr);
+                    const isPast         = dateStr < todayStr;
+
+                    w.push({
+                        day: cur.getDate(),
+                        dateStr,
+                        isCurrentMonth,
+                        isBooked,
+                        isToday,
+                        isPast,
+                    });
+
+                    if (w.length === 7) {
+                        weeks.push(w);
+                        w = [];
+                    }
+
+                    cur.setDate(cur.getDate() + 1);
+                }
+
+                if (w.length) weeks.push(w);
+
+                return weeks;
+            },
+
+            nextMonth() {
+                this.month = new Date(this.month.getFullYear(), this.month.getMonth() + 1, 1);
+            },
+
+            prevMonth() {
+                this.month = new Date(this.month.getFullYear(), this.month.getMonth() - 1, 1);
+            },
+        }
+    }
+</script>
