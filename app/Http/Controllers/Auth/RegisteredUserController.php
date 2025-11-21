@@ -32,16 +32,23 @@ class RegisteredUserController extends Controller
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'no_telp'        => ['nullable', 'string', 'max:13'],
+            'alamat'         => ['nullable', 'string', 'max:255'],
+            'tanggal_lahir'  => ['nullable', 'date'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
+            'no_telp'       => $request->no_telp,
+            'alamat'        => $request->alamat,
+            'tanggal_lahir' => $request->tanggal_lahir,
             'password' => Hash::make($request->password),
         ]);
 
         event(new Registered($user));
+        $user->assignRole('tamu'); 
 
         Auth::login($user);
 

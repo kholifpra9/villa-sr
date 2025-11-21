@@ -12,11 +12,21 @@ class KatalogController extends Controller
     {
         $q = trim($request->get('q', ''));
 
-        $propertis = Properti::query()
+        $propertis = Properti::with(['reservasis' => function ($qRes) {
+                $qRes->whereIn('status', ['pending','confirmed','checkin','selesai']);
+            }])
             ->when($q, function ($query) use ($q) {
-                $query->where('nama_properti', 'like', "%{$q}%")
-                      ->orWhere('kode_properti', 'like', "%{$q}%");
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('nama_properti', 'like', "%{$q}%")
+                        ->orWhere('kode_properti', 'like', "%{$q}%");
+                });
             })
+            ->orderByRaw("
+                CASE 
+                    WHEN status = 'tersedia' THEN 0 
+                    ELSE 1 
+                END
+            ")
             ->orderBy('nama_properti')
             ->get();
 

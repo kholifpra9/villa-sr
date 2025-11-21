@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Tamu;
 
 use App\Http\Controllers\Controller;
 use App\Models\Reservasi;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class RiwayatTamuController extends Controller
 {
@@ -89,5 +92,56 @@ class RiwayatTamuController extends Controller
         return redirect()
             ->route('tamu.riwayat.show', $reservasi)
             ->with('success', 'Bukti pembayaran berhasil diunggah. Silakan menunggu verifikasi dari staf.');
+    }
+
+    public function downloadInvoice(Reservasi $reservasi)
+    {
+        $tamu = Auth::user();
+
+        //abort_unless($reservasi->user_id === $tamu->id, 403);
+
+        $reservasi->load([
+            'properti',
+            'layananDipesan.layananTambahan',
+            'pembayaran',
+            'pembayaran.pelunasan',
+        ]);
+
+        $pdf = Pdf::loadView('tamu.riwayat.invoice', [
+            'reservasi' => $reservasi,
+            'tamu'      => $tamu,
+        ])->setPaper('a4', 'portrait');
+
+        $filename = 'invoice-reservasi-' . $reservasi->id . '.pdf';
+
+        return $pdf->download($filename);
+    }
+
+    public function cancel(Reservasi $reservasi)
+    {
+        $tamu = Auth::user();
+
+        abort_unless($reservasi->user_id === $tamu->id, 403);
+
+        // Cek rule canCancel() (pending & belum_bayar / status_bayar ditolak)
+        if (! $reservasi->canCancel()) {
+            throw ValidationException::withMessages([
+                'status' => 'Reservasi tidak bisa dibatalkan. Hanya bisa jika status masih pending dan pembayaran belum_bayar, atau pembayaran sudah ditolak.',
+            ]);
+        }
+
+        DB::transaction(function () use ($reservasi) {
+            $reservasi->update([
+                'status' => 'dibatalkan',
+            ]);
+
+            if ($reservasi->pembayaran) {
+                $reservasi->pembayaran->update([
+                    'status_bayar' => 'ditolak',
+                ]);
+            }
+        });
+
+        return back()->with('success', 'Reservasi berhasil dibatalkan.');
     }
 }

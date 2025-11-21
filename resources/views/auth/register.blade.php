@@ -68,6 +68,48 @@
                         <x-input-error :messages="$errors->get('email')" class="mt-2" />
                     </div>
 
+                    {{-- No. Telepon --}}
+                    <div class="mt-4">
+                        <x-input-label for="no_telp" value="No. Telepon" class="text-slate-700 dark:text-slate-200" />
+                        <x-text-input
+                            id="no_telp"
+                            class="block mt-1 w-full rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#118EEE] focus:ring-[#118EEE]"
+                            type="text"
+                            name="no_telp"
+                            :value="old('no_telp')"
+                            maxlength="13"
+                            autocomplete="tel"
+                            placeholder="08xxxxxxxxxx"
+                        />
+                        <x-input-error :messages="$errors->get('no_telp')" class="mt-2" />
+                    </div>
+
+                    {{-- Alamat --}}
+                    <div class="mt-4">
+                        <x-input-label for="alamat" value="Alamat" class="text-slate-700 dark:text-slate-200" />
+                        <textarea
+                            id="alamat"
+                            name="alamat"
+                            rows="2"
+                            class="block mt-1 w-full rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#118EEE] focus:ring-[#118EEE]"
+                            placeholder="Alamat lengkap (opsional)"
+                        >{{ old('alamat') }}</textarea>
+                        <x-input-error :messages="$errors->get('alamat')" class="mt-2" />
+                    </div>
+
+                    {{-- Tanggal Lahir --}}
+                    <div class="mt-4">
+                        <x-input-label for="tanggal_lahir" value="Tanggal Lahir" class="text-slate-700 dark:text-slate-200" />
+                        <x-text-input
+                            id="tanggal_lahir"
+                            class="block mt-1 w-full rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#118EEE] focus:ring-[#118EEE]"
+                            type="date"
+                            name="tanggal_lahir"
+                            :value="old('tanggal_lahir')"
+                        />
+                        <x-input-error :messages="$errors->get('tanggal_lahir')" class="mt-2" />
+                    </div>
+
                     {{-- Password --}}
                     <div class="mt-4">
                         <x-input-label for="password" :value="__('Password')" class="text-slate-700 dark:text-slate-200" />

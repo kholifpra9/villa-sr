@@ -12,12 +12,14 @@ use App\Http\Controllers\StaffDashboardController;
 use App\Http\Controllers\Tamu\KatalogController;
 use App\Http\Controllers\Tamu\ReservasiTamuController;
 use App\Http\Controllers\Tamu\RiwayatTamuController;
+use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-})->middleware('guest');
+// Route::get('/', function () {
+//     return view('welcome');
+// })->middleware('guest');
 
+Route::get('/', [WelcomeController::class, 'index'])->name('welcome')->middleware('guest');
 // Route::get('/dashboard', function () {
 //     return view('dashboard');
 // })->middleware(['auth', 'verified'])->name('dashboard');
@@ -40,7 +42,6 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware(['auth', 'role:supervisor|stafresepsionis'])->group(function () {
-    Route::get('/dashboard/staff', [StaffDashboardController::class, 'index'])->name('dashboard.staff');
 
     Route::get('reservasis', [ReservasiMonitorController::class, 'index'])->name('reservasis.index');
     Route::get('reservasis/{reservasi}', [ReservasiMonitorController::class, 'show'])->name('reservasis.show');
@@ -86,5 +87,13 @@ Route::middleware(['auth', 'role:tamu'])->group(function () {
     Route::get('/riwayat', [RiwayatTamuController::class, 'index'])->name('tamu.riwayat.index');
     Route::get('/riwayat/{reservasi}', [RiwayatTamuController::class, 'show'])->name('tamu.riwayat.show');
     Route::patch('/riwayat/{reservasi}/upload-bukti', [RiwayatTamuController::class, 'uploadBukti'])->name('tamu.riwayat.upload-bukti');
+    Route::patch('/tamu/riwayat/{reservasi}/cancel', [RiwayatTamuController::class, 'cancel'])->name('tamu.riwayat.cancel');
+
+    
 });
+
+Route::middleware(['auth', 'role:supervisor|stafresepsionis|tamu'])->group(function () {
+    Route::get('/tamu/riwayat/{reservasi}/invoice', [RiwayatTamuController::class, 'downloadInvoice'])->name('tamu.riwayat.invoice');
+});
+
 require __DIR__.'/auth.php';

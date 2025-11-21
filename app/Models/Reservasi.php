@@ -142,6 +142,10 @@ class Reservasi extends Model
 
     public function canCancel(): bool
     {
+        if ($this->status === 'dibatalkan') {
+            return false;
+        }
+
         // (pending & belum_bayar) ATAU (status_bayar sudah ditolak)
         return (
                 $this->status === 'pending'
@@ -163,7 +167,6 @@ class Reservasi extends Model
             return false;
         }
 
-        // Rule tambahan yang kamu minta:
         // kalau metode DP (bayar_dp_ditempat / transfer_dp)
         // dan masih belum lunas → TIDAK boleh selesai
         if ($this->isMetodeDp() && $this->status_lunas !== 'lunas') {

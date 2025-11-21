@@ -172,6 +172,9 @@ class ReservasiTamuController extends Controller
 
         return redirect()
             ->route('tamu.riwayat.show', $reservasi)
-            ->with('success', 'Reservasi kamu berhasil dibuat. Status saat ini: pending.');
+            ->with([
+                'success' => 'Reservasi berhasil dibuat oleh '.$tamu->name.'.',
+                'download_invoice' => true,
+            ]);
     }
 }

@@ -75,7 +75,7 @@
                                     {{ __('Reservasi') }}
                                 </x-side-link>
                             @endif
-
+                            
                             @if(Route::has('reservasis.propertis'))
                                 <x-side-link
                                     :href="route('reservasis.propertis')"
@@ -110,10 +110,13 @@
 
                     {{-- SECTION: Manajemen Properti --}}
                     <div>
+                        @role('supervisor')
                         <div class="px-5 mb-1 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             Manajemen Properti
                         </div>
+                        @endrole
                         <div class="space-y-1">
+                            @role('supervisor') 
                             @if(Route::has('propertis.index'))
                                 <x-side-link
                                     :href="route('propertis.index')"
@@ -127,7 +130,9 @@
                                     {{ __('Propertis') }}
                                 </x-side-link>
                             @endif
-
+                            @endrole
+                            
+                            @role('supervisor')
                             @if(Route::has('availability.propertis.index'))
                                 <x-side-link
                                     :href="route('availability.propertis.index')"
@@ -141,7 +146,9 @@
                                     {{ __('Ketersediaan') }}
                                 </x-side-link>
                             @endif
+                            @endrole
 
+                            @role('supervisor') 
                             @if(Route::has('layanan-tambahans.index'))
                                 <x-side-link
                                     :href="route('layanan-tambahans.index')"
@@ -154,6 +161,7 @@
                                     {{ __('Layanan Tambahan') }}
                                 </x-side-link>
                             @endif
+                            @endrole
                         </div>
                     </div>
 

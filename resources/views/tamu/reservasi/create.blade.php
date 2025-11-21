@@ -521,7 +521,7 @@
                 </div>
 
                 <div class="flex items-center justify-end gap-2">
-                    <a href="{{ route('reservasis.propertis') ?? '#' }}"
+                    <a href="{{ route('katalog.index') ?? '#' }}"
                     class="px-4 py-2 rounded-xl border border-slate-200 text-sm text-slate-700 hover:bg-slate-50">
                         Batal
                     </a>

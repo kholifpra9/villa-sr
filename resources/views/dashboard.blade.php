@@ -2,24 +2,236 @@
     @hasanyrole('supervisor|stafresepsionis')
         {{-- ================= DASHBOARD INTERNAL (SUPERVISOR / STAF RESEPSIONIS) ================= --}}
         <x-slot name="header">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('Dashboard') }}
-            </h2>
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+                        Dashboard Resepsionis & Supervisor
+                    </h2>
+                    <p class="text-sm text-slate-500">
+                        Ringkasan operasional hari ini di Sindang Restu Villa &amp; Glamping.
+                    </p>
+                </div>
+                <div class="text-xs sm:text-sm text-slate-500">
+                    {{ now()->translatedFormat('l, d F Y') }}
+                </div>
+            </div>
         </x-slot>
 
-        {{-- Taruh isi dashboard internal-mu di sini --}}
         <div class="py-8">
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                {{-- contoh placeholder --}}
-                <div class="bg-white dark:bg-slate-900 overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6 text-gray-900 dark:text-gray-100">
-                        {{-- TODO: card-card reservasi, pembayaran, dsb --}}
-                        Dashboard internal untuk Supervisor / Staf Resepsionis
+            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+
+                {{-- ====== RINGKASAN ANGKA (STAF BISA LIHAT, SUPERVISOR PUNYA EXTRA) ====== --}}
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {{-- Total Reservasi Hari Ini --}}
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4">
+                        <p class="text-xs font-medium text-slate-500">Reservasi Hari Ini</p>
+                        <p class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
+                            {{ $internalStats['totalReservasiHariIni'] ?? 0 }}
+                        </p>
+                        <p class="mt-1 text-xs text-slate-400">Check-in yang terjadwal hari ini.</p>
+                    </div>
+
+                    {{-- Check-in Hari Ini --}}
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4">
+                        <p class="text-xs font-medium text-slate-500">Check-in</p>
+                        <p class="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                            {{ $internalStats['checkinHariIni'] ?? 0 }}
+                        </p>
+                        <p class="mt-1 text-xs text-slate-400">Tamu yang sudah proses check-in.</p>
+                    </div>
+
+                    {{-- Check-out Hari Ini --}}
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4">
+                        <p class="text-xs font-medium text-slate-500">Check-out</p>
+                        <p class="mt-2 text-2xl font-bold text-sky-600 dark:text-sky-400">
+                            {{ $internalStats['checkoutHariIni'] ?? 0 }}
+                        </p>
+                        <p class="mt-1 text-xs text-slate-400">Tamu yang selesai menginap hari ini.</p>
+                    </div>
+
+                    {{-- Pembayaran Pending --}}
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4">
+                        <p class="text-xs font-medium text-slate-500">Pembayaran Menunggu</p>
+                        <p class="mt-2 text-2xl font-bold text-amber-600 dark:text-amber-400">
+                            {{ $internalStats['pendingPayment'] ?? 0 }}
+                        </p>
+                        <p class="mt-1 text-xs text-slate-400">Butuh verifikasi / follow-up.</p>
+                    </div>
+                </div>
+
+                {{-- ====== KHUSUS SUPERVISOR: RINGKASAN PROPERTI & REVENUE ====== --}}
+                @role('supervisor')
+                    <div class="grid gap-4 lg:grid-cols-3">
+                        {{-- Properti tersedia / tidak --}}
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4 flex flex-col justify-between">
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">Status Properti</p>
+                                <div class="mt-3 grid grid-cols-2 gap-3 text-sm">
+                                    <div>
+                                        <p class="text-xs text-slate-500">Tersedia</p>
+                                        <p class="text-xl font-bold text-emerald-600">
+                                            {{ $internalStats['propertiTersedia'] ?? 0 }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-slate-500">Tidak Tersedia</p>
+                                        <p class="text-xl font-bold text-rose-600">
+                                            {{ $internalStats['propertiTidakTersedia'] ?? 0 }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <a href="{{ route('propertis.index') ?? '#' }}"
+                            class="mt-4 inline-flex items-center gap-1.5 text-xs text-sky-600 hover:text-sky-700">
+                                Kelola properti
+                                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </a>
+                        </div>
+
+                        {{-- Revenue bulan ini --}}
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4 lg:col-span-2">
+                            <p class="text-xs font-medium text-slate-500">Perkiraan Revenue Bulan Ini</p>
+                            <p class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
+                                Rp{{ number_format($internalStats['revenueBulanIni'] ?? 0, 0, ',', '.') }}
+                            </p>
+                            <p class="mt-1 text-xs text-slate-400">
+                                Berdasarkan pembayaran yang sudah tercatat sebagai <span class="font-semibold">lunas</span>.
+                            </p>
+                        </div>
+                    </div>
+                @endrole
+
+                {{-- ====== DAFTAR OPERASIONAL HARI INI ====== --}}
+                <div class="grid gap-6 lg:grid-cols-3">
+                    {{-- Check-in hari ini --}}
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                Check-in Hari Ini
+                            </p>
+                            <span class="text-xs text-slate-400">
+                                {{ $todayCheckins->count() }} tamu
+                            </span>
+                        </div>
+
+                        @if($todayCheckins->isEmpty())
+                            <p class="text-xs text-slate-500">Belum ada tamu yang dijadwalkan check-in hari ini.</p>
+                        @else
+                            <ul class="space-y-2 max-h-64 overflow-auto text-xs">
+                                @foreach($todayCheckins as $r)
+                                    <li class="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2 last:border-0">
+                                        <div>
+                                            <p class="font-semibold text-slate-800 dark:text-slate-100">
+                                                {{ $r->nama_tamu_display }}
+                                            </p>
+                                            <p class="text-slate-500">
+                                                {{ $r->properti->nama_properti ?? '-' }}
+                                            </p>
+                                            <p class="text-[11px] text-slate-400">
+                                                Check-in: {{ $r->tgl_checkin->format('d M Y') }} • {{ $r->jumlah_tamu }} tamu
+                                            </p>
+                                        </div>
+                                        <a href="{{ route('reservasis.show', $r) }}"
+                                        class="inline-flex items-center text-[11px] text-sky-600 hover:text-sky-700">
+                                            Detail
+                                            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
+
+                    {{-- Check-out hari ini --}}
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                Check-out Hari Ini
+                            </p>
+                            <span class="text-xs text-slate-400">
+                                {{ $todayCheckouts->count() }} tamu
+                            </span>
+                        </div>
+
+                        @if($todayCheckouts->isEmpty())
+                            <p class="text-xs text-slate-500">Belum ada tamu yang dijadwalkan check-out hari ini.</p>
+                        @else
+                            <ul class="space-y-2 max-h-64 overflow-auto text-xs">
+                                @foreach($todayCheckouts as $r)
+                                    <li class="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2 last:border-0">
+                                        <div>
+                                            <p class="font-semibold text-slate-800 dark:text-slate-100">
+                                                {{ $r->nama_tamu_display }}
+                                            </p>
+                                            <p class="text-slate-500">
+                                                {{ $r->properti->nama_properti ?? '-' }}
+                                            </p>
+                                            <p class="text-[11px] text-slate-400">
+                                                Check-out: {{ $r->tgl_checkout->format('d M Y') }} • {{ $r->jumlah_tamu }} tamu
+                                            </p>
+                                        </div>
+                                        <a href="{{ route('reservasis.show', $r) }}"
+                                        class="inline-flex items-center text-[11px] text-sky-600 hover:text-sky-700">
+                                            Detail
+                                            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
+
+                    {{-- Pembayaran menunggu verifikasi --}}
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                Pembayaran Menunggu Verifikasi
+                            </p>
+                            <span class="text-xs text-slate-400">
+                                {{ $pendingPayments->count() }} transaksi
+                            </span>
+                        </div>
+
+                        @if($pendingPayments->isEmpty())
+                            <p class="text-xs text-slate-500">Tidak ada pembayaran yang menunggu verifikasi.</p>
+                        @else
+                            <ul class="space-y-2 max-h-64 overflow-auto text-xs">
+                                @foreach($pendingPayments as $pay)
+                                    <li class="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2 last:border-0">
+                                        <div>
+                                            <p class="font-semibold text-slate-800 dark:text-slate-100">
+                                                #{{ $pay->reservasi->id ?? '-' }} —
+                                                {{ $pay->reservasi->nama_tamu_display ?? '-' }}
+                                            </p>
+                                            <p class="text-slate-500">
+                                                {{ $pay->reservasi->properti->nama_properti ?? '-' }}
+                                            </p>
+                                            <p class="text-[11px] text-slate-400">
+                                                Total: Rp{{ number_format($pay->total_bayar, 0, ',', '.') }} •
+                                                {{ $pay->created_at->format('d M Y H:i') }}
+                                            </p>
+                                        </div>
+                                        <a href="{{ route('reservasis.show', $pay->reservasi) }}"
+                                        class="inline-flex items-center text-[11px] text-amber-600 hover:text-amber-700">
+                                            Verifikasi
+                                            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
                     </div>
                 </div>
             </div>
         </div>
-
     @else
         {{-- ================= DASHBOARD TAMU (LANDING PAGE) ================= --}}
         <div class="bg-white text-slate-800">
@@ -83,10 +295,10 @@
                                             default          => 'bg-slate-50 text-slate-700 ring-slate-200',
                                         };
 
-                                        // Ambil semua reservasi aktif properti ini
-                                        $reservations = $p->reservasis()
-                                            ->whereIn('status', ['pending','confirmed','checkin','selesai'])
-                                            ->get();
+                                        $isUnavailable = ($p->status === 'tidak_tersedia');
+
+                                        // Reservasi aktif untuk properti ini (sudah di-load di controller)
+                                        $reservations = $p->reservasis ?? collect();
 
                                         // Hitung tanggal-tanggal yang terisi (YYYY-MM-DD => true)
                                         $bookedDates = [];
@@ -99,6 +311,14 @@
                                                 $cursor->addDay();
                                             }
                                         }
+
+                                        // WhatsApp resepsionis untuk katalog / properti ini
+                                        $waNumber   = '6285723100499';
+                                        $waMessage  = "Halo, saya ingin menanyakan informasi/katalog terkait properti di Sindang Restu.\n\n"
+                                            ."Nama Properti: {$p->nama_properti}\n"
+                                            ."Kode Properti: {$p->kode_properti}\n\n"
+                                            ."Mohon info ketersediaan, fasilitas, dan detail lainnya.";
+                                        $waLinkProp = "https://wa.me/{$waNumber}?text=" . urlencode($waMessage);
                                     @endphp
 
                                     <article class="bg-white rounded-2xl overflow-hidden shadow border border-slate-100 h-full flex flex-col">
@@ -154,138 +374,160 @@
                                                 </div>
                                             </div>
 
-                                            <div class="mt-4 flex items-center justify-between gap-2 mt-auto">
-                                                {{-- Lihat jadwal (modal kalender) --}}
-                                                <button type="button"
-                                                        @click="openId = {{ $p->id }}"
-                                                        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                        <rect x="3" y="4" width="18" height="18" rx="2" />
-                                                        <path d="M16 2v4M8 2v4M3 10h18" />
-                                                    </svg>
-                                                    Lihat Jadwal
-                                                </button>
+                                            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                                                @if(! $isUnavailable)
+                                                    <div class="flex items-center gap-2">
+                                                        {{-- Lihat jadwal dalam modal --}}
+                                                        <button type="button"
+                                                                @click="openId = {{ $p->id }}"
+                                                                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                                <rect x="3" y="4" width="18" height="18" rx="2" />
+                                                                <path d="M16 2v4M8 2v4M3 10h18" />
+                                                            </svg>
+                                                            Lihat Jadwal
+                                                        </button>
 
-                                                <a href="{{ route('tamu.reservasi.create', ['properti_id' => $p->id]) }}"
+                                                        {{-- Chat resepsionis terkait katalog / properti ini --}}
+                                                        <a href="{{ $waLinkProp }}"
+                                                        target="_blank"
+                                                        rel="noopener"
+                                                        class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100">
+                                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                                <path d="M16.8 7.2A5.5 5.5 0 0 0 12 5a5.5 5.5 0 0 0-4.8 8.1L7 17l3.1-.8A5.5 5.5 0 0 0 12 17.5h.1a5.5 5.5 0 0 0 4.7-8.3z"/>
+                                                                <path d="M10.5 10.5c.2.6.9 1.3 1.5 1.6.3.2.7.3 1 .2l.8-.4c.2-.1.4 0 .5.2l.5.9" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            </svg>
+                                                            Hubungi
+                                                        </a>
+                                                    </div>
+
+                                                    {{-- buat reservasi, bawa properti_id (user di dashboard = sudah login tamu) --}}
+                                                    <a href="{{ route('tamu.reservasi.create', ['properti_id' => $p->id]) }}"
                                                     class="inline-flex items-center gap-1.5 rounded-lg bg-[#118EEE] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0D64B8]">
                                                         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                             <path d="M12 5v14M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
                                                         </svg>
-                                                    Buat Reservasi
-                                                </a>
+                                                        Buat Reservasi
+                                                    </a>
+                                                @else
+                                                    <p class="text-xs font-semibold text-rose-600">
+                                                        Properti ini saat ini tidak tersedia untuk reservasi.
+                                                    </p>
+                                                @endif
                                             </div>
                                         </div>
 
-                                        {{-- MODAL KALENDER UNTUK PROPERTI INI --}}
-                                        <div
-                                            x-show="openId === {{ $p->id }}"
-                                            x-transition.opacity
-                                            class="fixed inset-0 z-40 flex items-center justify-center bg-black/40"
-                                        >
+                                        {{-- MODAL KALENDER UNTUK PROPERTI INI (hanya jika tersedia) --}}
+                                        @if(! $isUnavailable)
                                             <div
-                                                x-data="propCalendar(@js($bookedDates))"
-                                                @click.away="openId = null"
-                                                class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl max-w-2xl w-full mx-4 overflow-hidden border border-slate-100 dark:border-slate-800"
+                                                x-show="openId === {{ $p->id }}"
+                                                x-transition.opacity
+                                                class="fixed inset-0 z-40 flex items-center justify-center bg-black/40"
                                             >
-                                                <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
-                                                    <div class="flex items-center gap-3">
-                                                        <button
-                                                            type="button"
-                                                            @click.stop="prevMonth()"
-                                                            class="inline-flex items-center justify-center h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
-                                                        >
-                                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                                <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
-                                                            </svg>
-                                                        </button>
-                                                        <div>
-                                                            <div class="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                                                                Jadwal {{ $p->nama_properti }} ({{ $p->kode_properti }})
-                                                            </div>
-                                                            <div class="text-xs text-slate-500" x-text="monthLabel"></div>
-                                                        </div>
-                                                        <button
-                                                            type="button"
-                                                            @click.stop="nextMonth()"
-                                                            class="inline-flex items-center justify-center h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
-                                                        >
-                                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                                <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
-                                                            </svg>
-                                                        </button>
-                                                    </div>
-                                                    <button
-                                                        @click="openId = null"
-                                                        class="h-8 w-8 inline-flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
-                                                        aria-label="Close"
-                                                    >
-                                                        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 0 1 1.414 0L10 8.586l4.293-4.293a1 1 0 1 1 1.414 1.414L11.414 10l4.293 4.293a1 1 0 0 1-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 0 1-1.414-1.414L8.586 10 4.293 5.707a1 1 0 0 1 0-1.414Z" clip-rule="evenodd"/>
-                                                        </svg>
-                                                    </button>
-                                                </div>
-
-                                                <div class="px-4 pt-3 pb-4">
-                                                    <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
+                                                <div
+                                                    x-data="propCalendar(@js($bookedDates))"
+                                                    @click.away="openId = null"
+                                                    class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl max-w-2xl w-full mx-4 overflow-hidden border border-slate-100 dark:border-slate-800"
+                                                >
+                                                    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
                                                         <div class="flex items-center gap-3">
-                                                            <span class="inline-flex items-center gap-1">
-                                                                <span class="inline-block h-3 w-3 rounded bg-rose-500"></span>
-                                                                <span>Terisi</span>
-                                                            </span>
-                                                            <span class="inline-flex items-center gap-1">
-                                                                <span class="inline-block h-3 w-3 rounded bg-emerald-50 border border-emerald-300"></span>
-                                                                <span>Hari ini</span>
-                                                            </span>
-                                                            <span class="inline-flex items-center gap-1">
-                                                                <span class="inline-block h-3 w-3 rounded bg-slate-300"></span>
-                                                                <span>Tanggal berlalu</span>
-                                                            </span>
-                                                        </div>
-                                                    </div>
-
-                                                    {{-- Header hari --}}
-                                                    <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-500 border-b border-slate-200 pb-2 mb-2">
-                                                        @foreach(['Sen','Sel','Rab','Kam','Jum','Sab','Min'] as $dow)
-                                                            <div>{{ $dow }}</div>
-                                                        @endforeach
-                                                    </div>
-
-                                                    {{-- Kalender (7 kolom per minggu) --}}
-                                                    <div class="grid grid-cols-7 gap-y-2 text-sm">
-                                                        <template x-for="(week, wi) in weeks" :key="wi">
-                                                            <div class="contents">
-                                                                <template x-for="(day, di) in week" :key="day.dateStr + '-' + di">
-                                                                    <div class="flex items-center justify-center">
-                                                                        <div
-                                                                            class="mx-auto flex h-9 w-9 items-center justify-center rounded-full border text-xs"
-                                                                            :class="[
-                                                                                !day.isCurrentMonth ? 'opacity-40 text-slate-400' : '',
-                                                                                day.isBooked ? 'bg-rose-500 text-white border-rose-500 font-semibold' : '',
-                                                                                !day.isBooked && day.isToday ? 'bg-emerald-50 border-emerald-300 text-emerald-700 font-semibold' : '',
-                                                                                !day.isBooked && !day.isToday && day.isPast ? 'text-slate-400 border-transparent' : '',
-                                                                                !day.isBooked && !day.isToday && !day.isPast ? 'text-slate-600 border-transparent hover:bg-slate-100 dark:hover:bg-slate-800' : '',
-                                                                            ]"
-                                                                            x-text="day.day"
-                                                                        ></div>
-                                                                    </div>
-                                                                </template>
+                                                            <button
+                                                                type="button"
+                                                                @click.stop="prevMonth()"
+                                                                class="inline-flex items-center justify-center h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
+                                                            >
+                                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                                    <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                                                                </svg>
+                                                            </button>
+                                                            <div>
+                                                                <div class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                                                    Jadwal {{ $p->nama_properti }} ({{ $p->kode_properti }})
+                                                                </div>
+                                                                <div class="text-xs text-slate-500" x-text="monthLabel"></div>
                                                             </div>
-                                                        </template>
+                                                            <button
+                                                                type="button"
+                                                                @click.stop="nextMonth()"
+                                                                class="inline-flex items-center justify-center h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
+                                                            >
+                                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                                    <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                                                                </svg>
+                                                            </button>
+                                                        </div>
+                                                        <button
+                                                            @click="openId = null"
+                                                            class="h-8 w-8 inline-flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
+                                                            aria-label="Close"
+                                                        >
+                                                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 0 1 1.414 0L10 8.586l4.293-4.293a1 1 0 1 1 1.414 1.414L11.414 10l4.293 4.293a1 1 0 0 1-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 0 1-1.414-1.414L8.586 10 4.293 5.707a1 1 0 0 1 0-1.414Z" clip-rule="evenodd"/>
+                                                            </svg>
+                                                        </button>
                                                     </div>
 
-                                                    <div class="mt-4 text-right">
-                                                        <a href="{{ route('tamu.reservasi.create', ['properti_id' => $p->id]) }}"
-                                                        class="inline-flex items-center gap-1.5 rounded-lg bg-[#118EEE] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0D64B8]">
-                                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                                <path d="M12 5v14M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
-                                                            </svg>
-                                                            Buat Reservasi di Properti Ini
-                                                        </a>
+                                                    <div class="px-4 pt-3 pb-4">
+                                                        <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
+                                                            <div class="flex items-center gap-3">
+                                                                <span class="inline-flex items-center gap-1">
+                                                                    <span class="inline-block h-3 w-3 rounded bg-rose-500"></span>
+                                                                    <span>Terisi</span>
+                                                                </span>
+                                                                <span class="inline-flex items-center gap-1">
+                                                                    <span class="inline-block h-3 w-3 rounded bg-emerald-50 border border-emerald-300"></span>
+                                                                    <span>Hari ini</span>
+                                                                </span>
+                                                                <span class="inline-flex items-center gap-1">
+                                                                    <span class="inline-block h-3 w-3 rounded bg-slate-300"></span>
+                                                                    <span>Tanggal berlalu</span>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+
+                                                        {{-- Header hari --}}
+                                                        <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-500 border-b border-slate-200 pb-2 mb-2">
+                                                            @foreach(['Sen','Sel','Rab','Kam','Jum','Sab','Min'] as $dow)
+                                                                <div>{{ $dow }}</div>
+                                                            @endforeach
+                                                        </div>
+
+                                                        {{-- Kalender (7 kolom per minggu) --}}
+                                                        <div class="grid grid-cols-7 gap-y-2 text-sm">
+                                                            <template x-for="(week, wi) in weeks" :key="wi">
+                                                                <div class="contents">
+                                                                    <template x-for="(day, di) in week" :key="day.dateStr + '-' + di">
+                                                                        <div class="flex items-center justify-center">
+                                                                            <div
+                                                                                class="mx-auto flex h-9 w-9 items-center justify-center rounded-full border text-xs"
+                                                                                :class="[
+                                                                                    !day.isCurrentMonth ? 'opacity-40 text-slate-400' : '',
+                                                                                    day.isBooked ? 'bg-rose-500 text-white border-rose-500 font-semibold' : '',
+                                                                                    !day.isBooked && day.isToday ? 'bg-emerald-50 border-emerald-300 text-emerald-700 font-semibold' : '',
+                                                                                    !day.isBooked && !day.isToday && day.isPast ? 'text-slate-400 border-transparent' : '',
+                                                                                    !day.isBooked && !day.isToday && !day.isPast ? 'text-slate-600 border-transparent hover:bg-slate-100 dark:hover:bg-slate-800' : '',
+                                                                                ]"
+                                                                                x-text="day.day"
+                                                                            ></div>
+                                                                        </div>
+                                                                    </template>
+                                                                </div>
+                                                            </template>
+                                                        </div>
+
+                                                        <div class="mt-4 text-right">
+                                                            <a href="{{ route('tamu.reservasi.create', ['properti_id' => $p->id]) }}"
+                                                            class="inline-flex items-center gap-1.5 rounded-lg bg-[#118EEE] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0D64B8]">
+                                                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                                    <path d="M12 5v14M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
+                                                                </svg>
+                                                                Buat Reservasi di Properti Ini
+                                                            </a>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                        {{-- END MODAL --}}
+                                        @endif
                                     </article>
                                 @endforeach
                             </div>
@@ -404,7 +646,7 @@
                                 Pesan langsung untuk mendapatkan harga terbaik dan benefit eksklusif.
                             </p>
                         </div>
-                        <a href="#booking" class="inline-flex items-center bg-white text-sky-700 font-semibold px-6 py-3 rounded-xl">
+                        <a href="katalog" class="inline-flex items-center bg-white text-sky-700 font-semibold px-6 py-3 rounded-xl">
                             Pesan Sekarang
                         </a>
                     </div>
@@ -414,35 +656,85 @@
             <!-- Footer -->
             <footer class="border-t border-slate-200 py-10">
                 <div class="container mx-auto px-4 grid md:grid-cols-3 gap-8 text-sm">
+                    {{-- Brand / Deskripsi --}}
                     <div>
                         <div class="flex items-center gap-2 font-extrabold text-lg">
-                            <span class="inline-block w-7 h-7 rounded-xl bg-sky-600"></span> Sindang Restu
+                            <span class="inline-block w-7 h-7 rounded-xl bg-sky-600"></span>
+                            Sindang Restu
                         </div>
                         <p class="mt-3 text-slate-600">
                             Villa & glamping bernuansa alam untuk liburan tenang bersama keluarga dan teman.
                         </p>
                     </div>
+
+                    {{-- Navigasi --}}
                     <div>
                         <p class="font-semibold">Navigasi</p>
                         <ul class="mt-3 space-y-2 text-slate-600">
-                            <li><a href="#rooms" class="hover:text-sky-700">Dashboard</a></li>
-                            <li><a href="#amenities" class="hover:text-sky-700">Katalog</a></li>
-                            <li><a href="#gallery" class="hover:text-sky-700">Riwayat Reservasi</a></li>
+                            <li>
+                                <a href="{{ route('dashboard') }}"
+                                class="hover:text-sky-700">
+                                    Dashboard
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('katalog.index') }}"
+                                class="hover:text-sky-700">
+                                    Katalog
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('tamu.riwayat.index') }}"
+                                class="hover:text-sky-700">
+                                    Riwayat Reservasi
+                                </a>
+                            </li>
                         </ul>
                     </div>
+
+                    {{-- Kontak --}}
                     <div>
                         <p class="font-semibold">Kontak</p>
                         <ul class="mt-3 space-y-2 text-slate-600">
-                            <li>+62 812-3456-7890</li>
-                            <li>halo@sindangrestu.id</li>
-                            <li>IG: @sindangrestu</li>
+                            {{-- WhatsApp resepsionis --}}
+                            <li>
+                                <a href="https://wa.me/6285723100499"
+                                target="_blank"
+                                rel="noopener"
+                                class="hover:text-sky-700">
+                                    WA Resepsionis: <span class="font-medium">+62 857-2310-0499</span>
+                                </a>
+                            </li>
+
+                            {{-- Instagram --}}
+                            <li>
+                                <a href="https://instagram.com/villapuncak12"
+                                target="_blank"
+                                rel="noopener"
+                                class="hover:text-sky-700">
+                                    Instagram: <span class="font-medium">@villapuncak12</span>
+                                </a>
+                            </li>
+
+                            {{-- TikTok --}}
+                            <li>
+                                <a href="https://www.tiktok.com/@villapuncak12"
+                                target="_blank"
+                                rel="noopener"
+                                class="hover:text-sky-700">
+                                    TikTok: <span class="font-medium">@villapuncak12</span>
+                                </a>
+                            </li>
                         </ul>
                     </div>
                 </div>
+
                 <div class="mt-8 text-center text-xs text-slate-500">
-                    © <span x-data="{ year: new Date().getFullYear() }" x-text="year"></span> Sindang Restu. All rights reserved.
+                    © <span x-data="{ year: new Date().getFullYear() }" x-text="year"></span>
+                    Sindang Restu. All rights reserved.
                 </div>
             </footer>
+
         </div>
     @endhasanyrole
 </x-app-layout>

@@ -15,6 +15,16 @@
             </svg>
             Kembali
         </a>
+
+        <a href="{{ route('tamu.riwayat.invoice', $reservasi) }}"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-800 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 9V4h12v5" />
+                <rect x="6" y="9" width="12" height="11" rx="2" />
+                <path d="M9 13h6m-6 3h3" />
+            </svg>
+            Cetak Invoice
+        </a>
     </x-slot>
 
     <div class="py-6">
@@ -566,3 +576,14 @@
         </div>
     </div>
 </x-app-layout>
+
+@if(session('download_invoice'))
+    <script>
+        window.addEventListener('DOMContentLoaded', function () {
+            window.open(
+                "{{ route('tamu.riwayat.invoice', $reservasi) }}",
+                "_blank"
+            );
+        });
+    </script>
+@endif
