@@ -15,9 +15,9 @@ class DatabaseSeeder extends Seeder
             RolesAndUsersSeeder::class,
             PropertisSeeder::class,
             LayananTambahansSeeder::class,
-            // ReservasisSeeder::class,
-            // LayananDipesansSeeder::class,
-            // PembayaransSeeder::class,
+            ReservasisSeeder::class,
+            LayananDipesansSeeder::class,
+            PembayaransSeeder::class,
         ]);
     }
 }

@@ -164,7 +164,7 @@
                                         </span>
                                     </div>
 
-                                    @role('supervisor|resepsionis')
+                                    @role('supervisor|stafresepsionis')
                                         {{-- Aksi hanya muncul kalau pembayaran sudah terverifikasi --}}
                                         @if($reservasi->status_bayar === 'terverifikasi')
                                             <div class="flex flex-col gap-2">
@@ -443,7 +443,7 @@
                                     @endif
 
                                     {{-- Form upload bukti: hanya saat belum_bayar atau ditolak, dan BUKAN metode di tempat --}}
-                                    @role('supervisor|resepsionis')
+                                    @role('supervisor|stafresepsionis')
                                         @if(in_array($reservasi->status_bayar, ['belum_bayar','ditolak']))
                                             <form action="{{ route('reservasis.pembayaran.upload', $reservasi) }}"
                                                   method="POST"
@@ -475,7 +475,7 @@
                             </div>
 
                             {{-- Tombol verifikasi / tolak & lunaskan --}}
-                            @role('supervisor|resepsionis')
+                            @role('supervisor|stafresepsionis')
                                 @php
                                     $bolehVerifikasi =
                                         ($reservasi->status_bayar === 'menunggu') ||
