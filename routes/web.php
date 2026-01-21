@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DataUserController;
 use App\Http\Controllers\Admin\LayananTambahanController;
 use App\Http\Controllers\Admin\PropertiAvailabilityController;
 use App\Http\Controllers\Admin\PropertiController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Tamu\KatalogController;
 use App\Http\Controllers\Tamu\ReservasiTamuController;
 use App\Http\Controllers\Tamu\RiwayatTamuController;
 use App\Http\Controllers\WelcomeController;
+use Dflydev\DotAccessData\Data;
 use Illuminate\Support\Facades\Route;
 
 // Route::get('/', function () {
@@ -65,6 +67,9 @@ Route::middleware(['auth', 'role:supervisor|stafresepsionis'])->group(function (
 
     Route::get('reservasis/staff/create', [ReservasiStaffController::class, 'create'])->name('reservasis.staff.create');
     Route::post('reservasis/staff', [ReservasiStaffController::class, 'store'])->name('reservasis.staff.store');
+
+    Route::get('data-tamu', [DataUserController::class, 'indextamu'])->name('data-tamu.index');
+    Route::get('data-karyawan', [DataUserController::class, 'indexkaryawan'])->name('data-karyawan.index');
 });
 
 Route::middleware(['auth', 'role:tamu'])->group(function () {

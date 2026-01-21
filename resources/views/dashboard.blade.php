@@ -61,6 +61,49 @@
 
                 {{-- ====== KHUSUS SUPERVISOR: RINGKASAN PROPERTI & REVENUE ====== --}}
                 @role('supervisor')
+                    {{-- Filter Revenue --}}
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4">
+                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-3">Filter Revenue</p>
+                        <form method="GET" action="{{ route('dashboard') }}" class="flex flex-wrap items-end gap-3">
+                            <div class="flex-1 min-w-[140px]">
+                                <label for="year" class="block text-xs font-medium text-slate-500 mb-1">Tahun</label>
+                                <select name="year" id="year" 
+                                    class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-sky-500">
+                                    @foreach($availableYears as $year)
+                                        <option value="{{ $year }}" {{ $selectedYear == $year ? 'selected' : '' }}>
+                                            {{ $year }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="flex-1 min-w-[140px]">
+                                <label for="month" class="block text-xs font-medium text-slate-500 mb-1">Bulan</label>
+                                <select name="month" id="month" 
+                                    class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-sky-500">
+                                    @php
+                                        $bulanIndo = [
+                                            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                                            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                                            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                                        ];
+                                    @endphp
+                                    @foreach($bulanIndo as $num => $nama)
+                                        <option value="{{ $num }}" {{ $selectedMonth == $num ? 'selected' : '' }}>
+                                            {{ $nama }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <button type="submit" 
+                                class="px-4 py-2 text-sm font-medium text-white bg-sky-600 hover:bg-sky-700 rounded-lg transition-colors">
+                                Tampilkan
+                            </button>
+                        </form>
+                    </div>
+
+                    {{-- Grid Revenue & Status Properti --}}
                     <div class="grid gap-4 lg:grid-cols-3">
                         {{-- Properti tersedia / tidak --}}
                         <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4 flex flex-col justify-between">
@@ -90,15 +133,62 @@
                             </a>
                         </div>
 
-                        {{-- Revenue bulan ini --}}
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4 lg:col-span-2">
-                            <p class="text-xs font-medium text-slate-500">Perkiraan Revenue Bulan Ini</p>
+                        {{-- Revenue bulan terpilih --}}
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4">
+                            <p class="text-xs font-medium text-slate-500">
+                                Revenue {{ $bulanIndo[$selectedMonth] ?? '' }} {{ $selectedYear }}
+                            </p>
                             <p class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
                                 Rp{{ number_format($internalStats['revenueBulanIni'] ?? 0, 0, ',', '.') }}
                             </p>
                             <p class="mt-1 text-xs text-slate-400">
-                                Berdasarkan pembayaran yang sudah tercatat sebagai <span class="font-semibold">lunas</span>.
+                                Pembayaran yang sudah tercatat <span class="font-semibold">lunas</span>.
                             </p>
+                        </div>
+
+                        {{-- Revenue tahun terpilih --}}
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4">
+                            <p class="text-xs font-medium text-slate-500">
+                                Total Revenue Tahun {{ $selectedYear }}
+                            </p>
+                            <p class="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                                Rp{{ number_format($internalStats['revenueTahunIni'] ?? 0, 0, ',', '.') }}
+                            </p>
+                            <p class="mt-1 text-xs text-slate-400">
+                                Akumulasi pembayaran lunas tahun {{ $selectedYear }}.
+                            </p>
+                        </div>
+                    </div>
+
+                    {{-- Grafik Revenue per Bulan --}}
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 p-4">
+                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-4">
+                            Grafik Revenue Tahun {{ $selectedYear }}
+                        </p>
+                        <div class="grid grid-cols-12 gap-2 h-48">
+                            @foreach($revenueByMonth as $bulan => $total)
+                                @php
+                                    $maxRevenue = $revenueByMonth->max();
+                                    $heightPx = $maxRevenue > 0 ? round(($total / $maxRevenue) * 176) : 0; // 176px = 11rem (h-48 minus label)
+                                @endphp
+                                <div class="flex flex-col-reverse items-center gap-1">
+                                    <span class="text-[10px] text-slate-500">
+                                        {{ substr($bulanIndo[$bulan], 0, 3) }}
+                                    </span>
+                                    <div class="relative w-full group flex-1 flex items-end">
+                                        <div class="w-full bg-sky-500 hover:bg-sky-600 rounded-t transition-all duration-300 cursor-pointer"
+                                            style="height: {{ $heightPx }}px; min-height: {{ $total > 0 ? '8px' : '0' }};">
+                                        </div>
+                                        {{-- Tooltip --}}
+                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10 pointer-events-none">
+                                            <div class="bg-slate-900 text-white text-[10px] px-2 py-1 rounded whitespace-nowrap shadow-lg">
+                                                {{ $bulanIndo[$bulan] }}<br>
+                                                Rp{{ number_format($total, 0, ',', '.') }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
                     </div>
                 @endrole
@@ -548,43 +638,129 @@
             <!-- Amenities -->
             <section id="amenities" class="py-16 md:py-24">
                 <div class="container mx-auto px-4">
-                    <h2 class="text-2xl md:text-4xl font-extrabold text-center">Fasilitas Unggulan</h2>
+
+                    <!-- Judul Utama -->
+                    <h2 class="text-2xl md:text-4xl font-extrabold text-center">
+                        Fasilitas Unggulan
+                    </h2>
                     <p class="text-slate-600 text-center mt-2">
-                        Nikmati area BBQ, api unggun, dan fasilitas glamping/villa yang lengkap.
+                        Fasilitas terbaik untuk pengalaman menginap yang nyaman & berkesan.
                     </p>
 
-                    <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                        <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition">
-                            <div class="w-12 h-12 rounded-xl bg-sky-100 grid place-items-center">
-                                <span class="text-sky-700 font-extrabold">BBQ</span>
+                    <!-- Fasilitas Umum -->
+                    <div class="mt-16">
+                        <h3 class="text-xl font-bold text-center mb-8">Fasilitas Umum</h3>
+
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                                <div class="w-12 h-12 mx-auto rounded-xl bg-sky-100 grid place-items-center">
+                                    🔥
+                                </div>
+                                <h4 class="mt-4 font-bold">Area Api Unggun</h4>
+                                <p class="text-sm text-slate-600 mt-1">
+                                    Area berkumpul hangat di malam hari.
+                                </p>
                             </div>
-                            <h3 class="mt-4 font-bold">BBQ Area & Outdoor Kitchen</h3>
-                            <p class="text-sm text-slate-600 mt-1">Grill & peralatan (request), cocok untuk gathering.</p>
-                        </div>
-                        <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition">
-                            <div class="w-12 h-12 rounded-xl bg-sky-100 grid place-items-center">
-                                <span class="text-sky-700 font-extrabold">🔥</span>
+
+                            <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                                <div class="w-12 h-12 mx-auto rounded-xl bg-sky-100 grid place-items-center">
+                                    🍖
+                                </div>
+                                <h4 class="mt-4 font-bold">BBQ & Gathering Area</h4>
+                                <p class="text-sm text-slate-600 mt-1">
+                                    Cocok untuk acara keluarga & teman.
+                                </p>
                             </div>
-                            <h3 class="mt-4 font-bold">Api Unggun</h3>
-                            <p class="text-sm text-slate-600 mt-1">Area campfire untuk malam hangat bersama.</p>
-                        </div>
-                        <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition">
-                            <div class="w-12 h-12 rounded-xl bg-sky-100 grid place-items-center">
-                                <span class="text-sky-700 font-extrabold">P</span>
+
+                            <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                                <div class="w-12 h-12 mx-auto rounded-xl bg-sky-100 grid place-items-center">
+                                    🚗
+                                </div>
+                                <h4 class="mt-4 font-bold">Parkir Privat</h4>
+                                <p class="text-sm text-slate-600 mt-1">
+                                    Area parkir luas & aman.
+                                </p>
                             </div>
-                            <h3 class="mt-4 font-bold">Parkir Privat</h3>
-                            <p class="text-sm text-slate-600 mt-1">Aman & luas untuk beberapa kendaraan.</p>
-                        </div>
-                        <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition">
-                            <div class="w-12 h-12 rounded-xl bg-sky-100 grid place-items-center">
-                                <span class="text-sky-700 font-extrabold">🎪</span>
-                            </div>
-                            <h3 class="mt-4 font-bold">Glamping Facilities</h3>
-                            <p class="text-sm text-slate-600 mt-1">Tenda nyaman, listrik, kasur tebal, & lounge area.</p>
                         </div>
                     </div>
+
+                    <!-- Fasilitas Villa -->
+                    <div class="mt-20">
+                        <h3 class="text-xl font-bold text-center mb-8">Fasilitas Villa</h3>
+
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                                <div class="w-12 h-12 mx-auto rounded-xl bg-emerald-100 grid place-items-center">
+                                    🏊
+                                </div>
+                                <h4 class="mt-4 font-bold">Private Pool</h4>
+                                <p class="text-sm text-slate-600 mt-1">
+                                    Kolam renang eksklusif untuk tamu villa.
+                                </p>
+                            </div>
+
+                            <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                                <div class="w-12 h-12 mx-auto rounded-xl bg-emerald-100 grid place-items-center">
+                                    🌄
+                                </div>
+                                <h4 class="mt-4 font-bold">Private Terrace</h4>
+                                <p class="text-sm text-slate-600 mt-1">
+                                    Area santai dengan pemandangan alam.
+                                </p>
+                            </div>
+
+                            <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                                <div class="w-12 h-12 mx-auto rounded-xl bg-emerald-100 grid place-items-center">
+                                    🛋️
+                                </div>
+                                <h4 class="mt-4 font-bold">Living Area Luas</h4>
+                                <p class="text-sm text-slate-600 mt-1">
+                                    Ruang berkumpul nyaman & privat.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fasilitas Glamping -->
+                    <div class="mt-20">
+                        <h3 class="text-xl font-bold text-center mb-8">Fasilitas Glamping</h3>
+
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                                <div class="w-12 h-12 mx-auto rounded-xl bg-amber-100 grid place-items-center">
+                                    🎪
+                                </div>
+                                <h4 class="mt-4 font-bold">Luxury Tent</h4>
+                                <p class="text-sm text-slate-600 mt-1">
+                                    Tenda nyaman dengan konsep alam.
+                                </p>
+                            </div>
+
+                            <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                                <div class="w-12 h-12 mx-auto rounded-xl bg-amber-100 grid place-items-center">
+                                    🌲
+                                </div>
+                                <h4 class="mt-4 font-bold">Nature View Area</h4>
+                                <p class="text-sm text-slate-600 mt-1">
+                                    Panorama alam langsung dari tenda.
+                                </p>
+                            </div>
+
+                            <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                                <div class="w-12 h-12 mx-auto rounded-xl bg-amber-100 grid place-items-center">
+                                    🔌
+                                </div>
+                                <h4 class="mt-4 font-bold">Listrik & Lampu Outdoor</h4>
+                                <p class="text-sm text-slate-600 mt-1">
+                                    Tetap nyaman meski di alam terbuka.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </section>
+
 
             <!-- Gallery -->
             <section id="gallery" class="py-16 md:py-24 bg-slate-50">

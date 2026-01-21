@@ -576,11 +576,67 @@
                     class="px-4 py-2 rounded-xl border border-slate-200 text-sm text-slate-700 hover:bg-slate-50">
                         Batal
                     </a>
-                    <button
-                        type="submit"
+                    <button type="button"
+                        @click="openConfirm()"
                         class="px-5 py-2.5 rounded-xl bg-[#118EEE] text-white text-sm font-semibold hover:bg-[#0D64B8]">
                         Simpan Reservasi
                     </button>
+                </div>
+                <!-- MODAL KONFIRMASI -->
+                <div x-show="showConfirm"
+                    x-cloak
+                    class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+
+                    <div class="bg-white rounded-2xl w-full max-w-md p-5 shadow-lg"
+                        @click.outside="showConfirm = false">
+
+                        <h3 class="text-lg font-semibold text-slate-800 mb-2">
+                            Konfirmasi Reservasi
+                        </h3>
+
+                        <p class="text-sm text-slate-600 mb-3">
+                            Apakah Anda yakin ingin melakukan reservasi dengan detail berikut?
+                        </p>
+
+                        <div class="text-sm space-y-1 text-slate-700">
+                            <div>
+                                <span class="font-semibold">Check-in:</span>
+                                <span x-text="tgl_checkin"></span>
+                            </div>
+                            <div>
+                                <span class="font-semibold">Check-out:</span>
+                                <span x-text="tgl_checkout"></span>
+                            </div>
+                            <div>
+                                <span class="font-semibold">Jumlah malam:</span>
+                                <span x-text="jumlah_malam + ' malam'"></span>
+                            </div>
+                            <div>
+                                <span class="font-semibold">Jumlah tamu:</span>
+                                <span x-text="jumlah_tamu + ' orang'"></span>
+                            </div>
+                            <div class="pt-2 border-t mt-2">
+                                <span class="font-semibold">Total tagihan:</span>
+                                <span class="text-[#118EEE] font-bold"
+                                    x-text="formatRupiah(total_semua)">
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end gap-2 mt-5">
+                            <button type="button"
+                                    @click="showConfirm = false"
+                                    class="px-4 py-2 rounded-xl border text-sm">
+                                Batal
+                            </button>
+
+                            <button type="button"
+                                    @click="submitForm()"
+                                    class="px-4 py-2 rounded-xl bg-[#118EEE] text-white text-sm font-semibold">
+                                Ya, Pesan Sekarang
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </form>
         </div>
@@ -602,6 +658,7 @@
 
         return {
             // STATE
+            showConfirm: false,
             month: new Date(),
             minMonth: minMonth,
             booked: bookedDates || {},
@@ -935,7 +992,30 @@
                         });
                     });
                 }
-            }
+
+            },
+            openConfirm() {
+                // Validasi ringan sebelum konfirmasi
+                if (!this.tgl_checkin || !this.tgl_checkout) {
+                    alert('Silakan pilih tanggal check-in dan check-out terlebih dahulu.');
+                    return;
+                }
+
+                if (this.jumlah_malam <= 0) {
+                    alert('Jumlah malam tidak valid.');
+                    return;
+                }
+
+                this.showConfirm = true;
+            },
+
+            submitForm() {
+                this.showConfirm = false;
+                this.$nextTick(() => {
+                    this.$root.querySelector('form').submit();
+                });
+            },
+
         }
     }
 </script>

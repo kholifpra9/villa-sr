@@ -525,11 +525,67 @@
                     class="px-4 py-2 rounded-xl border border-slate-200 text-sm text-slate-700 hover:bg-slate-50">
                         Batal
                     </a>
-                    <button
-                        type="submit"
+                    <button type="button"
+                        @click="openConfirm()"
                         class="px-5 py-2.5 rounded-xl bg-[#118EEE] text-white text-sm font-semibold hover:bg-[#0D64B8]">
                         Simpan Reservasi
                     </button>
+                </div>
+                <!--modal-->
+                <div x-show="showConfirm"
+                    x-cloak
+                    class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+
+                    <div class="bg-white rounded-2xl w-full max-w-md p-5 shadow-lg"
+                        @click.outside="showConfirm = false">
+
+                        <h3 class="text-lg font-semibold text-slate-800 mb-2">
+                            Konfirmasi Reservasi
+                        </h3>
+
+                        <p class="text-sm text-slate-600 mb-3">
+                            Apakah Anda yakin ingin melakukan reservasi dengan detail berikut?
+                        </p>
+
+                        <div class="text-sm space-y-1 text-slate-700">
+                            <div>
+                                <span class="font-semibold">Check-in:</span>
+                                <span x-text="tgl_checkin"></span>
+                            </div>
+                            <div>
+                                <span class="font-semibold">Check-out:</span>
+                                <span x-text="tgl_checkout"></span>
+                            </div>
+                            <div>
+                                <span class="font-semibold">Jumlah malam:</span>
+                                <span x-text="jumlah_malam + ' malam'"></span>
+                            </div>
+                            <div>
+                                <span class="font-semibold">Jumlah tamu:</span>
+                                <span x-text="jumlah_tamu + ' orang'"></span>
+                            </div>
+                            <div class="pt-2 border-t mt-2">
+                                <span class="font-semibold">Total tagihan:</span>
+                                <span class="text-[#118EEE] font-bold"
+                                    x-text="formatRupiah(total_semua)">
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end gap-2 mt-5">
+                            <button type="button"
+                                    @click="showConfirm = false"
+                                    class="px-4 py-2 rounded-xl border text-sm">
+                                Batal
+                            </button>
+
+                            <button type="button"
+                                    @click="submitForm()"
+                                    class="px-4 py-2 rounded-xl bg-[#118EEE] text-white text-sm font-semibold">
+                                Ya, Pesan Sekarang
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </form>
         </div>
@@ -538,6 +594,7 @@
 
 {{-- Alpine component --}}
 <script>
+    
     function reservasiForm(bookedDates, tarifWeekday, tarifWeekend, kapasitas, layananTambahans = [], oldLayanan = {}) {
         const toYMD = (date) => {
             const y = date.getFullYear();
@@ -551,6 +608,7 @@
 
         return {
             // STATE
+            showConfirm: false,
             month: new Date(),
             minMonth: minMonth,
             booked: bookedDates || {},
@@ -596,7 +654,7 @@
                 const cur = new Date(start);
 
                 while (cur < end) {
-                    const dayOfWeek = cur.getDay(); // 0=Min,6=Sab
+                    const dayOfWeek = cur.getDay();
                     const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
                     total += isWeekend ? this.tarifWeekend : this.tarifWeekday;
                     cur.setDate(cur.getDate() + 1);
@@ -605,7 +663,6 @@
                 return total;
             },
             get grand_total() {
-                // total_bayar di tabel reservasi (kamar + kelebihan tamu)
                 return this.total_dasar + this.extra_guest_fee;
             },
             get total_layanan() {
@@ -615,7 +672,6 @@
                 }, 0);
             },
             get total_semua() {
-                // total pembayaran = reservasi + layanan
                 return this.grand_total + this.total_layanan;
             },
 
@@ -627,13 +683,13 @@
                 });
             },
 
-            // KALENDER
+            // ========== KALENDER (LOGIKA BARU) ==========
             get weeks() {
                 const startOfMonth = new Date(this.month.getFullYear(), this.month.getMonth(), 1);
                 const endOfMonth   = new Date(this.month.getFullYear(), this.month.getMonth() + 1, 0);
 
                 const start = new Date(startOfMonth);
-                const day = start.getDay(); // 0=Min,1=Sen,...6=Sab
+                const day = start.getDay();
                 const diffToMonday = (day === 0 ? -6 : 1 - day);
                 start.setDate(start.getDate() + diffToMonday);
 
@@ -655,39 +711,47 @@
                 while (cur <= end) {
                     const dateStr        = toYMD(cur);
                     const isCurrentMonth = (cur.getMonth() === this.month.getMonth());
-                    const isBooked       = !!this.booked[dateStr];
-                    const isToday        = (dateStr === todayStr);
-                    const isPast         = dateStr < todayStr;
+                    
+                    // ========== LOGIKA BOOKED YANG BENAR ==========
+                    // Tanggal "booked" HANYA jika ada di bookedDates
+                    const isBooked = !!this.booked[dateStr];
+                    
+                    const isToday = (dateStr === todayStr);
+                    const isPast  = dateStr < todayStr;
 
                     const isStart = !!checkinStr && dateStr === checkinStr;
                     const isEnd   = !!checkoutStr && dateStr === checkoutStr;
                     const inRange = !!(checkinStr && checkoutStr && dateStr > checkinStr && dateStr < checkoutStr);
                     const isSelectedRange = isStart || isEnd || inRange;
 
-                    const classes = {
-                        // transparansi bulan lain
-                        'opacity-40': !isCurrentMonth,
+                    // ========== CLASS STYLING ==========
+                    let classes = 'mx-auto flex h-9 w-9 items-center justify-center rounded-full text-xs ';
+                    
+                    // Opacity untuk bulan lain
+                    if (!isCurrentMonth) {
+                        classes += 'opacity-40 ';
+                    }
 
-                        // merah (booked)
-                        'bg-rose-500 text-white border border-rose-500 font-semibold cursor-not-allowed':
-                            isBooked,
-
-                        // biru (tanggal terpilih / dalam range)
-                        'bg-sky-500 text-white border border-sky-500 font-semibold':
-                            !isBooked && isSelectedRange,
-
-                        // hijau (hari ini) — hanya kalau bukan range & bukan booked
-                        'bg-emerald-50 text-emerald-700 border border-emerald-300 font-semibold':
-                            !isBooked && !isSelectedRange && isToday,
-
-                        // abu (tanggal berlalu) — hanya kalau bukan range & bukan booked
-                        'text-slate-400 border border-transparent cursor-not-allowed':
-                            !isBooked && !isSelectedRange && !isToday && isPast,
-
-                        // default (bisa diklik)
-                        'text-slate-600 border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800':
-                            !isBooked && !isSelectedRange && !isToday && !isPast,
-                    };
+                    // Prioritas 1: BOOKED (merah, tidak bisa diklik)
+                    if (isBooked) {
+                        classes += 'bg-rose-500 text-white border border-rose-500 font-semibold cursor-not-allowed';
+                    }
+                    // Prioritas 2: SELECTED RANGE (biru)
+                    else if (isSelectedRange) {
+                        classes += 'bg-sky-500 text-white border border-sky-500 font-semibold cursor-pointer';
+                    }
+                    // Prioritas 3: TODAY (hijau)
+                    else if (isToday) {
+                        classes += 'bg-emerald-50 text-emerald-700 border border-emerald-300 font-semibold cursor-pointer';
+                    }
+                    // Prioritas 4: PAST (abu, tidak bisa diklik)
+                    else if (isPast) {
+                        classes += 'text-slate-400 border border-transparent cursor-not-allowed';
+                    }
+                    // Prioritas 5: DEFAULT (putih, bisa diklik)
+                    else {
+                        classes += 'text-slate-600 border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer';
+                    }
 
                     w.push({
                         day: cur.getDate(),
@@ -696,7 +760,7 @@
                         isBooked,
                         isToday,
                         isPast,
-                        classes,
+                        classes,  // gunakan string langsung
                     });
 
                     if (w.length === 7) {
@@ -718,7 +782,7 @@
             },
             prevMonth() {
                 const newMonth = new Date(this.month.getFullYear(), this.month.getMonth() - 1, 1);
-                if (newMonth < this.minMonth) return; // tidak boleh mundur sebelum bulan sekarang
+                if (newMonth < this.minMonth) return;
                 this.month = newMonth;
             },
             goToday() {
@@ -732,11 +796,15 @@
                 this.jumlah_malam = 0;
             },
 
-            // pilih hari
+            // ========== PILIH HARI (LOGIKA BARU) ==========
             selectDay(day) {
-                if (day.isBooked || day.isPast) return;
+                // RULE 1: Tidak bisa klik tanggal yang booked atau past
+                if (day.isBooked || day.isPast) {
+                    return;
+                }
 
-                // 1) belum ada check-in, atau sudah complete range → mulai range baru
+                // RULE 2: Belum ada checkin ATAU sudah complete (ada checkin & checkout)
+                // → Reset dan mulai baru
                 if (!this.tgl_checkin || (this.tgl_checkin && this.tgl_checkout)) {
                     this.tgl_checkin  = day.dateStr;
                     this.tgl_checkout = '';
@@ -744,17 +812,17 @@
                     return;
                 }
 
-                // 2) sudah ada check-in, belum ada check-out
+                // RULE 3: Sudah ada checkin, belum ada checkout
                 if (this.tgl_checkin && !this.tgl_checkout) {
                     const checkinStr = this.tgl_checkin;
 
-                    // klik di tanggal yang sama → reset (mulai ulang)
+                    // Sub-rule 3a: Klik tanggal yang sama dengan checkin → reset
                     if (day.dateStr === checkinStr) {
                         this.resetDates();
                         return;
                     }
 
-                    // pilih sebelum check-in → jadikan check-in baru
+                    // Sub-rule 3b: Klik tanggal SEBELUM checkin → jadikan checkin baru
                     if (day.dateStr < checkinStr) {
                         this.tgl_checkin  = day.dateStr;
                         this.tgl_checkout = '';
@@ -762,28 +830,34 @@
                         return;
                     }
 
-                    // cek apakah di range ada tanggal ter-booking
-                    if (this.rangeHasBooked(this.tgl_checkin, day.dateStr)) {
+                    // Sub-rule 3c: Klik tanggal SETELAH checkin
+                    // Cek apakah ada tanggal booked di ANTARA checkin dan tanggal yang diklik
+                    if (this.hasBookedBetween(checkinStr, day.dateStr)) {
                         alert('Rentang tanggal yang dipilih melewati tanggal yang sudah terisi.');
                         return;
                     }
 
+                    // Aman! Set sebagai checkout
                     this.tgl_checkout = day.dateStr;
                     this.updateNights();
-                    // kalender tetap terbuka
                 }
             },
 
-            rangeHasBooked(fromStr, toStr) {
+            // ========== CEK ADA BOOKED DI ANTARA 2 TANGGAL ==========
+            hasBookedBetween(fromStr, toStr) {
                 let cur = new Date(fromStr);
                 const end = new Date(toStr);
 
+                // Loop dari fromStr sampai SEBELUM toStr
                 while (cur < end) {
                     const d = toYMD(cur);
-                    if (this.booked[d]) return true;
+                    if (this.booked[d]) {
+                        return true;  // Ada tanggal booked!
+                    }
                     cur.setDate(cur.getDate() + 1);
                 }
-                return false;
+                
+                return false;  // Tidak ada tanggal booked
             },
 
             updateNights() {
@@ -810,7 +884,6 @@
                 const id = Number(this.selectedServiceId || 0);
                 if (!id) return;
 
-                // kalau sudah ada di list, naikkan qty saja
                 const existing = this.selectedServices.find(s => s.id === id);
                 if (existing) {
                     existing.qty = Number(existing.qty || 0) + 1;
@@ -856,7 +929,9 @@
 
             // init awal
             init() {
-                // kalau ada old('tgl_checkin'), buka bulan itu
+                console.log('=== INIT RESERVASI FORM ===');
+                console.log('Booked Dates:', this.booked);
+                
                 if (this.tgl_checkin) {
                     const d = new Date(this.tgl_checkin);
                     if (!isNaN(d)) {
@@ -872,7 +947,6 @@
                         const qty = Number((row && row.jumlah) || 0);
                         if (qty <= 0) return;
 
-                        // hindari duplikat
                         if (this.selectedServices.find(s => s.id === svcSrc.id)) return;
 
                         this.selectedServices.push({
@@ -883,7 +957,30 @@
                         });
                     });
                 }
-            }
+            },
+            openConfirm() {
+                // Validasi ringan sebelum konfirmasi
+                if (!this.tgl_checkin || !this.tgl_checkout) {
+                    alert('Silakan pilih tanggal check-in dan check-out terlebih dahulu.');
+                    return;
+                }
+
+                if (this.jumlah_malam <= 0) {
+                    alert('Jumlah malam tidak valid.');
+                    return;
+                }
+
+                this.showConfirm = true;
+            },
+
+            submitForm() {
+                this.showConfirm = false;
+                this.$nextTick(() => {
+                    this.$root.querySelector('form').submit();
+                });
+            },
         }
+        
     }
+    
 </script>

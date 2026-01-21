@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
 
@@ -33,9 +33,25 @@ class DashboardController extends Controller
         $todayCheckins = collect();
         $todayCheckouts = collect();
         $pendingPayments = collect();
+        $revenueByMonth = collect();
+        $selectedYear = $request->input('year', now()->year);
+        $selectedMonth = $request->input('month', now()->month);
+        $availableYears = [];
 
         if ($user && $user->hasAnyRole(['supervisor', 'stafresepsionis'])) {
             $today = now()->toDateString();
+
+            // Tahun-tahun yang tersedia berdasarkan data pembayaran
+            $availableYears = Pembayaran::where('status_lunas', 'lunas')
+                ->selectRaw('DISTINCT YEAR(tgl_bayar) as year')
+                ->orderBy('year', 'desc')
+                ->pluck('year')
+                ->toArray();
+
+            // Jika tidak ada data, gunakan tahun sekarang
+            if (empty($availableYears)) {
+                $availableYears = [now()->year];
+            }
 
             // Statistik singkat
             $internalStats = [
@@ -49,11 +65,34 @@ class DashboardController extends Controller
                 'pendingPayment'        => Pembayaran::where('status_bayar', 'menunggu')->count(),
                 'propertiTersedia'      => Properti::where('status', 'tersedia')->count(),
                 'propertiTidakTersedia' => Properti::where('status', 'tidak_tersedia')->count(),
+                
+                // Revenue bulan yang dipilih
                 'revenueBulanIni'       => Pembayaran::where('status_lunas', 'lunas')
-                                                ->whereMonth('tgl_bayar', now()->month)
-                                                ->whereYear('tgl_bayar', now()->year)
+                                                ->whereMonth('tgl_bayar', $selectedMonth)
+                                                ->whereYear('tgl_bayar', $selectedYear)
+                                                ->sum('total_bayar'),
+                
+                // Revenue total tahun yang dipilih
+                'revenueTahunIni'       => Pembayaran::where('status_lunas', 'lunas')
+                                                ->whereYear('tgl_bayar', $selectedYear)
                                                 ->sum('total_bayar'),
             ];
+
+            // Revenue per bulan untuk tahun yang dipilih (untuk chart/grafik)
+            $revenueByMonth = Pembayaran::where('status_lunas', 'lunas')
+                ->whereYear('tgl_bayar', $selectedYear)
+                ->selectRaw('MONTH(tgl_bayar) as bulan, SUM(total_bayar) as total')
+                ->groupBy('bulan')
+                ->orderBy('bulan')
+                ->get()
+                ->mapWithKeys(function ($item) {
+                    return [$item->bulan => $item->total];
+                });
+
+            // Isi bulan yang tidak ada data dengan 0
+            $revenueByMonth = collect(range(1, 12))->mapWithKeys(function ($month) use ($revenueByMonth) {
+                return [$month => $revenueByMonth->get($month, 0)];
+            });
 
             // Daftar check-in & check-out hari ini
             $todayCheckins = Reservasi::with(['properti','user'])
@@ -82,6 +121,10 @@ class DashboardController extends Controller
             'todayCheckins',
             'todayCheckouts',
             'pendingPayments',
+            'revenueByMonth',
+            'selectedYear',
+            'selectedMonth',
+            'availableYears'
         ));
     }
 }

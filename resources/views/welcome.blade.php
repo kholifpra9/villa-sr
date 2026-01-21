@@ -497,49 +497,126 @@
     {{-- ================= AMENITIES ================= --}}
     <section id="amenities" class="py-16 md:py-24">
         <div class="container mx-auto px-4">
-            <h2 class="text-2xl md:4xl font-extrabold text-center">Fasilitas Unggulan</h2>
+
+            <!-- Judul Utama -->
+            <h2 class="text-2xl md:text-4xl font-extrabold text-center">
+                Fasilitas Unggulan
+            </h2>
             <p class="text-slate-600 text-center mt-2">
-                Nikmati area BBQ, api unggun, dan fasilitas glamping/villa yang lengkap.
+                Fasilitas terbaik untuk pengalaman menginap yang nyaman & berkesan.
             </p>
 
-            <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition">
-                    <div class="w-12 h-12 rounded-xl bg-primary-100 grid place-items-center">
-                        <span class="text-primary-700 font-extrabold">BBQ</span>
+            <!-- Fasilitas Umum -->
+            <div class="mt-16">
+                <h3 class="text-xl font-bold text-center mb-8">Fasilitas Umum</h3>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                        <div class="w-12 h-12 mx-auto rounded-xl bg-sky-100 grid place-items-center">
+                            🔥
+                        </div>
+                        <h4 class="mt-4 font-bold">Area Api Unggun</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Area berkumpul hangat di malam hari.
+                        </p>
                     </div>
-                    <h3 class="mt-4 font-bold">BBQ Area & Outdoor Kitchen</h3>
-                    <p class="text-sm text-slate-600 mt-1">
-                        Grill & peralatan (request), cocok untuk gathering.
-                    </p>
-                </div>
-                <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition">
-                    <div class="w-12 h-12 rounded-xl bg-primary-100 grid place-items-center">
-                        <span class="text-primary-700 font-extrabold">🔥</span>
+
+                    <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                        <div class="w-12 h-12 mx-auto rounded-xl bg-sky-100 grid place-items-center">
+                            🍖
+                        </div>
+                        <h4 class="mt-4 font-bold">BBQ & Gathering Area</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Cocok untuk acara keluarga & teman.
+                        </p>
                     </div>
-                    <h3 class="mt-4 font-bold">Api Unggun</h3>
-                    <p class="text-sm text-slate-600 mt-1">
-                        Area campfire untuk malam hangat bersama.
-                    </p>
-                </div>
-                <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition">
-                    <div class="w-12 h-12 rounded-xl bg-primary-100 grid place-items-center">
-                        <span class="text-primary-700 font-extrabold">P</span>
+
+                    <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                        <div class="w-12 h-12 mx-auto rounded-xl bg-sky-100 grid place-items-center">
+                            🚗
+                        </div>
+                        <h4 class="mt-4 font-bold">Parkir Privat</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Area parkir luas & aman.
+                        </p>
                     </div>
-                    <h3 class="mt-4 font-bold">Parkir Privat</h3>
-                    <p class="text-sm text-slate-600 mt-1">
-                        Aman & luas untuk beberapa kendaraan.
-                    </p>
-                </div>
-                <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition">
-                    <div class="w-12 h-12 rounded-xl bg-primary-100 grid place-items-center">
-                        <span class="text-primary-700 font-extrabold">🎪</span>
-                    </div>
-                    <h3 class="mt-4 font-bold">Glamping Facilities</h3>
-                    <p class="text-sm text-slate-600 mt-1">
-                        Tenda nyaman, listrik, kasur tebal, & lounge area.
-                    </p>
                 </div>
             </div>
+
+            <!-- Fasilitas Villa -->
+            <div class="mt-20">
+                <h3 class="text-xl font-bold text-center mb-8">Fasilitas Villa</h3>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                        <div class="w-12 h-12 mx-auto rounded-xl bg-emerald-100 grid place-items-center">
+                            🏊
+                        </div>
+                        <h4 class="mt-4 font-bold">Private Pool</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Kolam renang eksklusif untuk tamu villa.
+                        </p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                        <div class="w-12 h-12 mx-auto rounded-xl bg-emerald-100 grid place-items-center">
+                            🌄
+                        </div>
+                        <h4 class="mt-4 font-bold">Private Terrace</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Area santai dengan pemandangan alam.
+                        </p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                        <div class="w-12 h-12 mx-auto rounded-xl bg-emerald-100 grid place-items-center">
+                            🛋️
+                        </div>
+                        <h4 class="mt-4 font-bold">Living Area Luas</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Ruang berkumpul nyaman & privat.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fasilitas Glamping -->
+            <div class="mt-20">
+                <h3 class="text-xl font-bold text-center mb-8">Fasilitas Glamping</h3>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                        <div class="w-12 h-12 mx-auto rounded-xl bg-amber-100 grid place-items-center">
+                            🎪
+                        </div>
+                        <h4 class="mt-4 font-bold">Luxury Tent</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Tenda nyaman dengan konsep alam.
+                        </p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                        <div class="w-12 h-12 mx-auto rounded-xl bg-amber-100 grid place-items-center">
+                            🌲
+                        </div>
+                        <h4 class="mt-4 font-bold">Nature View Area</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Panorama alam langsung dari tenda.
+                        </p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl border border-slate-200 hover:shadow transition text-center">
+                        <div class="w-12 h-12 mx-auto rounded-xl bg-amber-100 grid place-items-center">
+                            🔌
+                        </div>
+                        <h4 class="mt-4 font-bold">Listrik & Lampu Outdoor</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Tetap nyaman meski di alam terbuka.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </section>
 
